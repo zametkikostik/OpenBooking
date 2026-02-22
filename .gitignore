@@ -2,29 +2,61 @@
 /node_modules
 /.pnp
 node_modules
-# next
+
+# testing
+/coverage
+.playwright
+
+# next.js
 /.next/
 /out/
 /build
-# env
-.env
-.env.local
+
+# production
+/dist
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# local env files
 .env*.local
+.env
+
 # vercel
 .vercel
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
 # supabase
 /supabase/.branches
 /supabase/.temp
 /supabase/seeds
-# misc
-.DS_Store
-*.pem
-# git
-.git
-.gitignore
-# readme
-README.md
-QUICKSTART.md
+/supabase/docker
+
+# IDE
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# secrets
+**/*.key
+**/*.pem
+**/secrets/
+.git-credentials
+
+# logs
+logs
+*.log
+
+# OS
+Thumbs.db
