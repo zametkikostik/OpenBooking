@@ -1,225 +1,108 @@
-# 🚀 OpenBooking AGI Platform v3.0 ULTRA
+# OpenBooking (Web3 Monorepo)
 
-> **Premium Global AI-Powered Hotel Booking Platform**
+Production-oriented decentralized hotel booking platform with on-chain escrow, wallet auth, and IPFS listing metadata.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Next.js 14](https://img.shields.io/badge/Next.js-14-black?logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript)](https://www.typescriptlang.org/)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase)](https://supabase.com/)
+## Architecture
 
----
+- `contracts/` — Solidity 0.8.24 + Hardhat escrow protocol
+- `backend/` — FastAPI + PostgreSQL orchestration/indexer API
+- `frontend/` — Next.js 14 + TypeScript + wagmi/viem dApp UI
+- `docker-compose.yml` — local full-stack runtime
 
-## 🌟 Features
+## Core Features
 
-### 🏠 Core Platform
-- **Next.js 14 App Router** with TypeScript
-- **i18n Support** - 9 languages (RU, EN, BG, UA, DE, FR, ES, PL, TR)
-- **Premium UI** with Framer Motion animations
-- **Glass Morphism** design system
-- **Responsive** - Mobile first approach
-- **SEO Optimized** with Schema.org markup
+- Decentralized listing payloads stored on IPFS (CID indexed in Postgres)
+- Booking lifecycle on-chain:
+  1. Create booking
+  2. Deposit stablecoins (DAI/EURQ-like token)
+  3. Host confirms check-in
+  4. Guest completes booking => release to host
+  5. Dispute + resolver payout split
+- Wallet-based authentication endpoint (signature verification)
+- Reputation scoring for hosts/guests from booking outcomes
+- Event-driven contract emits lifecycle events for backend indexing
+- Optional DAO-style resolver hook through `disputeResolver`
 
-### 💳 Payment System
-- **Escrow Protection** - Funds secured until check-in
-- **Multi-Currency** - USD, EUR, RUB, BGN, UAH, GBP, TRY, PLN
-- **Crypto Support** - USDT, USDC, ETH, DAI
-- **Fiat Gateways** - Stripe, Yookassa, SBP, Mir, Adyen, Klarna
+## Smart Contracts
 
-### 🏨 Property Management
-- **Listings** - Hotels, Apartments, Villas, Cabins
-- **Smart Search** - AI-powered recommendations
-- **Categories** - Beachfront, Mountain, City, Countryside
-- **Reviews** - Verified guest reviews with AI analysis
+`OpenBookingEscrow.sol` includes:
+- Reentrancy protection (`ReentrancyGuard`)
+- Safe token transfers (`SafeERC20`)
+- Supported stablecoin allowlist
+- Booking struct + enum status machine
+- Dispute flow with split settlement
 
-### 👥 User Features
-- **Authentication** - Supabase Auth with JWT
-- **Dashboard** - User cabinet with statistics
-- **Bookings** - Full booking management
-- **Safe Vault** - DeFi yield via Aave Protocol
-
----
-
-## 📁 Project Structure
-
-```
-OpenBooking/
-├── src/
-│   ├── app/
-│   │   ├── [locale]/
-│   │   │   ├── page.tsx          # Home page
-│   │   │   ├── about/            # About company
-│   │   │   ├── auth/             # Login/Signup
-│   │   │   ├── bookings/         # User bookings
-│   │   │   ├── careers/          # Job listings
-│   │   │   ├── dashboard/        # User cabinet
-│   │   │   ├── press/            # Press center
-│   │   │   └── properties/       # Property listings
-│   │   └── globals.css
-│   ├── components/
-│   │   └── ui/                   # UI components
-│   ├── i18n/                     # Translations (9 languages)
-│   ├── lib/
-│   │   ├── supabase/             # Supabase client
-│   │   ├── translations.ts       # i18n translations
-│   │   └── utils.ts              # Utilities
-│   ├── types/                    # TypeScript types
-│   └── test/                     # Unit tests
-├── supabase/
-│   └── migrations/
-│       └── 001_schema.sql        # Database schema
-├── package.json
-└── README.md
-```
-
----
-
-## 🛠️ Tech Stack
-
-| Category | Technology |
-|----------|------------|
-| **Frontend** | Next.js 14, React 18, TypeScript |
-| **Styling** | Tailwind CSS, Framer Motion |
-| **UI Components** | Radix UI, Lucide Icons |
-| **Backend** | Supabase (PostgreSQL + Auth) |
-| **i18n** | next-intl (9 languages) |
-| **State** | Zustand, TanStack Query |
-| **Payments** | Stripe, Yookassa, Crypto |
-| **DeFi** | Aave Protocol, ethers.js |
-| **Testing** | Vitest, Playwright |
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js 18+
-- Supabase CLI (optional for local dev)
-
-### Installation
+### Run contract tests
 
 ```bash
-# Clone repository
-git clone https://github.com/zametkikostik/OpenBooking.git
-cd OpenBooking
-
-# Install dependencies
+cd contracts
 npm install
+npm test
+```
 
-# Setup environment variables
-cp .env.local.example .env.local
-# Edit .env.local with your Supabase credentials
+## Backend API
 
-# Run development server
+FastAPI endpoints:
+- `POST /api/v1/auth/wallet-login`
+- `POST /api/v1/listings`
+- `GET /api/v1/listings` (city/country/price filters)
+- `POST /api/v1/bookings`
+- `POST /api/v1/bookings/{booking_id}/status/{status}`
+- `GET /api/v1/bookings`
+
+Run locally:
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+## Frontend dApp
+
+Includes:
+- MetaMask wallet connect (wagmi connectors)
+- Search UI scaffold
+- Listing cards
+- Booking CTA flow scaffold + transaction UX placeholder
+
+Run locally:
+
+```bash
+cd frontend
+npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000)
-
-### Build for Production
+## Docker (full stack)
 
 ```bash
-npm run build
-npm start
+cp .env.example .env
+docker compose up --build
 ```
 
----
+Services:
+- Frontend: `http://localhost:3000`
+- Backend: `http://localhost:8000`
+- Hardhat node: `http://localhost:8545`
+- Postgres: `localhost:5432`
 
-## 🌐 Supported Languages
+## Deployment Notes
 
-| Flag | Language | Code |
-|------|----------|------|
-| 🇷🇺 | Русский | ru |
-| 🇬🇧 | English | en |
-| 🇧🇬 | Български | bg |
-| 🇺🇦 | Українська | ua |
-| 🇩🇪 | Deutsch | de |
-| 🇫🇷 | Français | fr |
-| 🇪🇸 | Español | es |
-| 🇵🇱 | Polski | pl |
-| 🇹🇷 | Türkçe | tr |
+1. Deploy `OpenBookingEscrow` to Polygon or Arbitrum.
+2. Configure allowlisted stablecoins (DAI + EURQ-compatible ERC20).
+3. Set backend `ESCROW_CONTRACT_ADDRESS`.
+4. Point frontend RPC/API environment variables to production endpoints.
+5. Run API and indexer workers separately for scale.
 
----
+## Security & Production Readiness
 
-## 📄 Pages
+- Contract level: non-reentrant state transitions, strict role checks, event auditing.
+- API level: typed validation, isolated services, stateless wallet auth endpoint.
+- Infra level: containerized services, env-driven config, separable scaling domains.
 
-| Page | Route | Description |
-|------|-------|-------------|
-| **Home** | `/` | Hero video, search, categories, featured properties |
-| **Properties** | `/properties` | Property listings with filters |
-| **About** | `/about` | Company info, mission, team, offices |
-| **Careers** | `/careers` | Job listings, benefits, application form |
-| **Press** | `/press` | News, press releases, media kit |
-| **Dashboard** | `/dashboard` | User cabinet with statistics |
-| **Bookings** | `/bookings` | User bookings management |
-| **Auth** | `/auth/login` | Login and signup pages |
+## Optional Modules
 
----
-
-## 🗄️ Database Schema
-
-### Core Tables
-- `profiles` - Users with RBAC (client/host/admin)
-- `properties` - Real estate listings
-- `rooms` - Individual rooms within properties
-- `bookings` - Reservations with state machine
-- `payments` - Payment transactions
-- `escrow_events` - Blockchain-style ledger
-- `safe_vaults` - DeFi yield tracking (Aave)
-- `reviews` - User reviews with AI analysis
-- `seo_pages` - AI-generated SEO content
-
-### Booking State Machine
-```
-PENDING → PAYMENT_LOCKED → CHECKED_IN → COMPLETED → SETTLED
-    ↓            ↓
- CANCELLED   REFUNDED
-```
-
----
-
-## 📊 Key Metrics
-
-| Metric | Value |
-|--------|-------|
-| Properties | 50K+ |
-| Users | 1.2M+ |
-| Countries | 190+ |
-| Rating | 4.9/5 |
-| Languages | 9 |
-
----
-
-## 🔐 Security
-
-- ✅ Row Level Security (RLS) on all tables
-- ✅ JWT authentication via Supabase Auth
-- ✅ Environment variables for secrets
-- ✅ CSRF protection
-- ✅ Rate limiting on API routes
-- ✅ AML/KYC validation ready
-
----
-
-## 📝 License
-
-MIT License - see [LICENSE](LICENSE) for details.
-
----
-
-## 👥 Team
-
-Built with ❤️ by the OpenBooking Team
-
----
-
-## 📞 Contact
-
-- **Website:** https://openbooking.com
-- **Email:** press@openbooking.com
-- **Press:** media@openbooking.com
-
----
-
-<p align="center">
-  <strong>🚀 Ready to revolutionize travel booking!</strong>
-</p>
+- DAO arbitration: assign governance contract as `disputeResolver`.
+- NFT receipt extension: mint booking receipts when booking is funded.
